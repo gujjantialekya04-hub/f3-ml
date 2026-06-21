@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Commodity Price Prediction</title>
+</head>
+<body>
+
+<h1>Commodity Price Prediction</h1>
+
+<input type="text" id="Commodity" placeholder="Commodity"><br><br>
+
+<input type="text" id="State" placeholder="State"><br><br>
+
+<input type="text" id="District" placeholder="District"><br><br>
+
+<input type="text" id="Market" placeholder="Market"><br><br>
+
+<input
+    type="number"
+    id="ArrivalQuantity"
+    placeholder="Arrival Quantity"
+><br><br>
+
+<button onclick="predictPrice()">
+    Predict Price
+</button>
+
+<br><br>
+
+<div id="result"></div>
+
+<script>
+
+async function predictPrice() {
+
+    const data = {
+
+        Commodity:
+        document.getElementById("Commodity").value,
+
+        State:
+        document.getElementById("State").value,
+
+        District:
+        document.getElementById("District").value,
+
+        Market:
+        document.getElementById("Market").value,
+
+        ArrivalQuantity:
+        Number(
+            document.getElementById("ArrivalQuantity").value
+        )
+    };
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:5000/predict",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }
+        );
+
+        const result = await response.json();
+
+        console.log(result);
+
+        if (result.error) {
+
+            document.getElementById("result").innerHTML =
+                "<h3>Error : " + result.error + "</h3>";
+
+            return;
+        }
+
+        let html =
+            "<h2>Today's Predicted Price : ₹ "
+            + result.predicted_price +
+            "</h2>";
+
+        html += `
+        <h3>Next 7 Days Forecast</h3>
+
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Date</th>
+                <th>Predicted Price (₹)</th>
+            </tr>
+        `;
+
+        result.next_7_days.forEach(item => {
+
+            html += `
+            <tr>
+                <td>${item.date}</td>
+                <td>₹ ${item.price}</td>
+            </tr>
+            `;
+        });
+
+        html += `
+        </table>
+        `;
+
+        document.getElementById("result").innerHTML =
+            html;
+
+    }
+    catch(error) {
+
+        console.error(error);
+
+        document.getElementById("result").innerHTML =
+            "<h3>Failed to connect to backend</h3>";
+    }
+}
+
+</script>
+
+</body>
+</html>
